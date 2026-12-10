@@ -1,143 +1,148 @@
-# BLOODWING AI
+# BloodWing AI
 
-**Predict the Need. Optimize the Network. Deliver in Time.** — *Every second circulates.*
+**Patient-Centric Just-in-Time Blood Delivery Using Drones and Milk-Run Optimization for Scheduled Transfusions**
 
-An AI-assisted blood logistics research prototype built for Northeastern University's **AI in Healthcare Builder Blitz** (October 30, 2026). It coordinates emergency response, scheduled transfusions and routine replenishment across a **synthetic** Boston-area network of hospitals, fictional depots, drones and ground vehicles. Everything runs on **one shared simulation**: one inventory, one fleet, one clock.
+BloodWing AI is an academic research platform. It studies whether drone-enabled, just-in-time (JIT) milk-run delivery can serve chronically transfused patients at tertiary hospitals. The goal is lower hospital inventory and wastage without losing scheduled-transfusion reliability. It combines four parts:
+- a custom discrete-event simulation;
+- a JIT backward scheduler;
+- a capacitated vehicle-routing solver with time windows (CVRPTW) for drone and ground fleets;
+- a replicated-experiment laboratory.
 
-> **Research simulation using synthetic data. Not for clinical decision-making.** All hospital demand, inventory, vehicle specifications, routes and performance metrics are simulated. The prototype is not connected to any real healthcare, EMS, traffic or aviation system. Hospitals appear only as illustrative map nodes; no affiliation, participation or endorsement is implied. Depots are fictional.
+All of it runs as a static web app in the browser.
 
----
+**Live site:** https://adiii3111.github.io/BloodWing-AI/
 
-## The three systems
+> **Research prototype. Synthetic data only.** BloodWing AI is not a clinical decision-support system and not an operational drone service. Hospital names and approximate public locations are used only to make the geography realistic. Patient counts, drone receiving points, the regional blood center and the drone base are hypothetical. No parameter has been validated against real operational data.
 
-| System | Tagline | What it does |
+## Research team
+
+- **Aditya Kadlabal Sripad**, researcher
+- **Hiranmai**, researcher
+- **Prof. Tugce Martagan**, proposed faculty collaborator, subject to her agreement
+
+This project builds on Chilkuri, Kadlabal Sripad and Martagan, *"Simulation and Performance Evaluation of a Multi-Echelon Perishable Blood Supply Chain with Inter-Hospital Transshipment"*, Winter Simulation Conference 2026.
+
+## Scope
+
+| In scope | Out of scope |
+|---|---|
+| Tertiary hospitals | Emergency and trauma transfusion |
+| Scheduled chronic transfusions (configurable categories: TDT, SCD, other) | Community hospitals |
+| Red-blood-cell units | Unscheduled demand at study hospitals |
+| One regional blood center | Platelets, plasma, other products |
+| Ground versus drone transport | Clinical decision-making |
+| JIT and milk-run delivery policies | Real patient data |
+
+## Research questions
+
+1. **RQ1.** How do JIT policies (direct and milk-run) compare with traditional replenishment in hospital inventory, wastage and fulfilment?
+2. **RQ2.** Under which network, payload, battery and weather conditions do drone milk-runs outperform comparably consolidated ground delivery?
+3. **RQ3.** How sensitive are lead time, on-time fulfilment and cost to cancellations, reschedules and quantity changes?
+4. **RQ4.** At what fleet size, demand level and cost parameters does drone JIT break even with ground delivery?
+
+The hypotheses are listed in the app (Overview) and are written to be tested, not claimed.
+
+## Scenarios
+
+| ID | Mode | Strategy |
 |---|---|---|
-| **SENTINEL** | From incident alert to blood readiness | Simulated incident → EMS assessment → clinical request → engine recommendation → **human authorisation** → ambulance-vs-blood race with independently computed ETAs and a readiness margin. An alert alone never orders blood. |
-| **PULSE** | Anticipating tomorrow's demand, today | Fictional patients with scheduled transfusions. Plans hold ABO/RhD-identical units locally (only while the hospital's forecast emergency shortage risk stays acceptable) and replenish the rest with a *latest feasible dispatch* time. Pending orders are predictions only; nothing is reserved until an order is confirmed. |
-| **ORBIT** | One network. Smarter movement. | Capacitated vehicle routing with time windows (CVRPTW) for routine top-ups and PULSE orders: nearest-feasible-neighbour construction, then 2-opt and relocate. Compared against one trip per request on the same orders. It's a heuristic, not proven optimal. |
+| S1 | Ground | Traditional replenishment (base stock, daily review) |
+| S2 | Ground | JIT direct |
+| S3 | Ground | JIT milk-run |
+| S4 | Drone (+ ground contingency) | Traditional replenishment |
+| S5 | Drone (+ ground contingency) | JIT direct |
+| S6 | Drone (+ ground contingency) | JIT milk-run |
+| H1 | Drone-first + full ground fleet | JIT milk-run (hybrid) |
 
-They interact through the shared state. PULSE reservations and incident holds are hard constraints for SENTINEL, and vans on ORBIT milk runs are never reassigned. The dispatch explanation says so whenever it applies.
+## Sections of the app
 
-## Pages
-
-| # | Route | Contents |
+| Key | Section | What it does |
 |---|---|---|
-| — | `#/` | Cinematic opening |
-| 01 | `#/mission` | Command Center: live map, 8 state-derived KPIs, Scenarios A–D, **TRIGGER EMERGENCY**, start / pause / resume / reset, 1× / 5× / 20×, "Why this route?" |
-| 02 | `#/sentinel` | Seven deterministic emergency scenarios and the race against time |
-| 03 | `#/pulse` | Planning board, plan timeline, 14-day outlook, forecast evaluation |
-| 04 | `#/orbit` | Milk-run optimiser, route cards, individual-vs-consolidated comparison |
-| 05 | `#/dispatch` | Engine pipeline, request builder, live evaluation matrix, weights |
-| 06 | `#/inventory` | Lot-level digital twin, expiry timeline, holds, ML shortage risk, alerts |
-| 07 | `#/fleet` | Drone cards, energy model, feasibility calculator, ground vehicles |
-| 08 | `#/lab` | Ground-only vs drone-first vs AI on identical seeded demand, 95% CIs, CSV export |
-| 09 | `#/research` | Research foundation, architecture diagram, evidence, limitations |
-| 10 | `#/impact` | Executive summary of simulated results |
-| 11 | `#/about` | Creator and attribution |
-| — | `#/pitch` | Five-slide pitch mode (← → keys) |
-| — | `#/demo` | **Judge demo**: 120 s, five acts, pause / resume / restart |
+| A | Overview | Interactive architecture diagram, research questions, hypotheses, scope, team |
+| B | Mission Control | Live map, fleet status, active missions and KPIs read from the running model, inventory chart, event log |
+| C | Patient Scheduling | Synthetic patient register, configurable categories, appointment calendar, interventions (cancel, reschedule, change quantity, add appointment) |
+| D | Inventory | Unit status ledger, conservation check, stock by group, age distribution, FEFO unit browser |
+| E | JIT Studio | Backward schedule (Gantt) for drone and ground, feasibility checks with stated reasons, ground contingency, what the simulation actually did |
+| F | Fleet & Milk-Run | CVRPTW sandbox comparing drone and ground on the same requests; network editor (digital twin); fleet and weather parameters |
+| G | Simulation Studio | Seed, replication, horizon, warm-up, speed, pause, resume, reset, run to end; run KPIs; event log export |
+| H | Research Lab | Scenario experiments with replications and common random numbers, 95% CIs, paired comparisons, sensitivity sweeps, 2^k factorial designs, CSV export |
+| I | Economics & Sustainability | Cost breakdown, operational CO₂e, unit economics, break-even, all recomputed without re-simulating |
+| J | Methodology | Formulation, algorithms, assumption registry (109 parameters with classifications), KPI definitions (47), in-browser verification checks, limitations, references |
+| K | Reports | Configuration import and export (JSON), experiment JSON and CSV, Markdown report, event-log, appointment and mission CSVs, print view |
 
-## Run it
-
-Requires Node 20+.
-
-```bash
-npm install          # install
-npm run dev          # local development → http://localhost:5173
-npm test             # unit tests (vitest)
-npm run build        # type-check + production build → dist/
-npm run preview      # serve the production build
-```
-
-No API keys, accounts or backend are needed. The map uses keyless Esri dark-gray tiles; if they fail it falls back to inverted OpenStreetMap tiles, then to a schematic grid, and the simulation keeps working either way.
-
-## Judge demo mode
-
-Open **`#/demo`** (or click **Start live demo** in the header) and press **Start live demo**. It runs 120 seconds:
-
-1. **The Emergency (0–40 s)**: I-93 collision → EMS assessment → Boston Medical Center holds its own O− and requests the shortfall → engine recommends → simulated coordinator authorises → ambulance and drones race → readiness margin is recorded.
-2. **The Prediction (40–64 s)**: PT-2187's red-cell exchange is confirmed. The emergency has just drawn down BMC's shelf, so PULSE reserves locally only what keeps the forecast shortage risk acceptable (here: none), orders the units for consolidated delivery, and shows the latest feasible dispatch time.
-3. **The Optimisation (64–88 s)**: ORBIT consolidates routine top-ups plus the PULSE order into milk runs and compares them with individual trips, then the vans are dispatched.
-4. **The Connected Network (88–104 s)**: a second emergency arrives mid-route. The engine serves it without touching reserved units or committed vans.
-5. **The Impact (104–120 s)**: measured outcomes, then the title card.
-
-The script only paces the clock and presses the same buttons a user would. Every number comes from the engine at that moment, and the run is identical every time (seeded).
-
-## Deploy
-
-**GitHub Pages** (configured): push to `main` on a GitHub repository. Then, in *Settings → Pages*, set **Source = GitHub Actions**. `.github/workflows/deploy.yml` tests, builds and publishes `dist/`. The build uses relative asset paths and hash routing, so it works at any sub-path (for example `https://<user>.github.io/<repo>/`).
-
-**Vercel / Netlify / any static host**: build command `npm run build`, output directory `dist`.
+Every section reads one shared configuration (saved in local storage), one live simulation and one experiment result, so the numbers agree everywhere.
 
 ## Architecture
 
-See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). In short:
-
 ```
-src/engine/   pure TypeScript, no UI — unit-tested
-  types.ts           domain types
-  assumptions.ts     every synthetic constant, in one place
-  network.ts         sites, restricted zones, clock
-  compatibility.ts   component-specific eligibility rules
-  inventory.ts       lots, FEFO, commits (never negative), synthetic stock
-  fleet.ts           drone energy/feasibility, ground travel
-  dispatch.ts        decision engine: feasibility → evaluation → optimisation → explanation
-  simulation.ts      time-stepped DES: missions, charging, expiry, resupply, retries, metrics
-  forecast.ts        ML: Poisson regression demand forecaster + held-out evaluation
-  sentinel.ts        incidents, EMS model, two-stage request, readiness
-  pulse.ts           scheduled-transfusion planning, reservations
-  orbit.ts           CVRPTW heuristic + milk-run execution
-  scenarios.ts       Command Center scenarios A–D + seeded generator
-  experiment.ts      Lab: policies × replications, CIs, CSV
-src/lib/      store (shared live state), router, lab cache
-src/pages/    one file per route
-src/components/ map, race, panels, hero, charts
-tests/        engine + systems tests
+src/
+  engine/                 pure TypeScript, no UI dependencies (unit-tested)
+    core/      rng.ts (named Mulberry32 streams), stats.ts (CIs, paired tests), geo.ts (zone avoidance)
+    domain/    types, params (+ assumption registry), scenarios, Boston network
+    routing/   travel.ts (drone/ground travel, weather), vrp.ts (exact + heuristic CVRPTW)
+    sim/       demand.ts, inventory.ts (unit status machine), jit.ts, simulation.ts (DES)
+    analysis/  record.ts, kpis.ts, economics.ts, experiment.ts
+  workers/     experiment.worker.ts (experiments off the main thread)
+  ui/          state store, components (Leaflet map, controls), pages A–K
+tests/         vitest suites: core, inventory, routing, simulation, analysis
+docs/          METHODOLOGY.md
 ```
 
-## What is AI, what is optimisation, what is rules
+- **Stack:** TypeScript, React 18, Vite, Leaflet with free CARTO/OSM raster tiles (no API key; a schematic fallback is used if tiles fail), Recharts, Web Workers and local storage.
+- **Hosting:** fully static. There is no backend, no paid API and no credentials.
 
-| Layer | Implementation | Label used in the app |
-|---|---|---|
-| Prediction | Poisson GLM trained on synthetic hourly history, evaluated on a later held-out window against seasonal and global baselines | "ML", "prediction" |
-| Prescription | Weighted multi-objective selection over the hard-feasible set (dispatch); CVRPTW heuristic (ORBIT); risk-aware hold-vs-replenish rule (PULSE) | "optimisation", "heuristic" |
-| Rules | Compatibility, shelf life, floors, payload, battery reserve, weather, airspace, hold time | "hard constraints" |
-| Explanation | Deterministic templates over engine numbers. **No language model is used anywhere.** | "explanations are generated deterministically" |
+## Methodology in brief
 
-## Assumptions & limitations
+See [docs/METHODOLOGY.md](docs/METHODOLOGY.md) and section J of the app for details.
 
-See [`docs/ASSUMPTIONS.md`](docs/ASSUMPTIONS.md). All numbers live in `src/engine/assumptions.ts` (plus the PULSE/EMS constants in their modules).
+- **JIT backward scheduling.** Required receipt = transfusion − hospital preparation. Deadline = receipt − receiving − safety buffer. Latest dispatch = deadline − planned travel. Loading and center preparation are scheduled backward from there. An impossible deadline is flagged, dispatched as soon as possible and counted as late. It is never reported as on time.
+- **Routing.**
+  - *Exact:* route enumeration with pruning, then set-partition dynamic programming (DP), up to 7 stops and 250k route evaluations.
+  - *Heuristic:* Clarke–Wright savings plus 2-opt, relocate and swap, labelled as not proven optimal.
+  - *Constraints:* payload, battery with reserve and return to base, charging time, cold-chain hold, operating hours, time windows, restricted corridors (visibility graph around zones) and drone receiving points.
+  - *Fair baseline:* ground consolidation solves the same requests with the same method.
+- **Inventory.** Every unit is a record with an enforced status machine, first-expiring-first-out (FEFO) allocation, ABO/RhD compatibility, abstract antigen profiles, maximum age at transfusion and a continuous conservation check.
+- **Simulation.** Event-driven with a binary-heap event list. Named random streams per (seed, replication), so every scenario sees the same demand, supply, perturbations and weather (common random numbers). Warm-up deletion and exact time-weighted inventory integrals.
+- **Statistics.** t-based 95% confidence intervals, paired differences across replications, 2^k factorial main effects and two-way interactions.
 
-## Research connection
+## Running locally
 
-BLOODWING AI is an **independent hackathon prototype** inspired by Winter Simulation Conference 2026 accepted research on discrete-event simulation of a multi-echelon blood supply chain. That research was co-authored by Krithik Reddy Chilkuri and Aditya Kadlabal Sripad under the guidance of Professor Tugce Martagan (Northeastern University). This prototype is not a published result or a validated extension of that work, and reports none of its findings.
+```bash
+npm ci
+npm run dev          # http://localhost:5173
+npm test             # vitest: invariants and extreme cases
+npm run lint
+npm run typecheck
+npm run build        # static site in dist/
+```
 
-Real-world evidence cited (not used as Boston expectations): Nisingizwe MP, et al. (2022). *Effect of unmanned aerial vehicle (drone) delivery on blood product delivery time and wastage in Rwanda.* The Lancet Global Health. https://doi.org/10.1016/S2214-109X(22)00048-1
+## Testing
 
----
+The suite in `tests/` (66 tests) covers:
+- inventory conservation, no double allocation, no use of expired units, FEFO, compatibility, profiles and maximum age;
+- JIT times, payload, battery, return to base, cold chain, airspace, receiving points and operating hours;
+- feasibility and capacity of milk-run routes, fleet limits, the exact solution never worse than the heuristic, and seed reproducibility;
+- common random numbers, cancellation release, and the cost, emissions and KPI arithmetic;
+- t-quantiles, paired comparisons and factorial effects;
+- extreme cases: zero blood, zero drones, zero drones with no contingency, four times demand, insufficient payload, insufficient battery, severe weather every day, infeasible deadlines, all appointments cancelled, all hospitals at the same moment, and manual interventions.
 
-## 30-second elevator pitch
+## Deployment
 
-> Blood may be available — time may not. Hospitals juggle unpredictable emergencies, scheduled transfusions and routine restocking, all competing for the same perishable inventory and the same vehicles. BLOODWING AI is one intelligent layer over the whole network. SENTINEL responds to emergencies after EMS assessment and human authorisation. PULSE prepares for scheduled transfusions before they become urgent. ORBIT consolidates routine deliveries into milk runs. It never assumes the drone is the answer: every recommendation passes hard safety constraints first and comes with a plain explanation. In our synthetic Boston simulation, measured on identical demand, it cuts delivery times against a ground-only baseline. Predict the need. Optimize the network. Deliver in time.
+GitHub Pages serves the `gh-pages` branch. `.github/workflows/deploy.yml` runs lint, typecheck, tests and the build on every push to `main`, then publishes `dist/` to `gh-pages` as a normal commit (history is kept). The build uses relative asset paths and hash routing, so it works under `/BloodWing-AI/`.
 
-## Three-minute presenter script
+## Recoverability
 
-**0:00 – 0:25 · Problem** *(Pitch slide 1)*
-"Blood may be available. Time may not. A trauma patient, a scheduled sickle-cell exchange and a routine restock all draw on the same perishable stock, spread across facilities, moved by a limited fleet. The question isn't only whether blood exists — it's whether the right, released, transportable unit reaches the right hospital in time."
+The previous prototype is preserved on the `backup/legacy-prototype` branch, and its published site on `backup/legacy-gh-pages`. No history was rewritten.
 
-**0:25 – 0:50 · Solution** *(slide 2)*
-"BLOODWING AI is one decision layer over the whole network: SENTINEL for emergencies, PULSE for scheduled transfusions, ORBIT for routine replenishment. They share one digital twin — one inventory, one fleet, one clock — so a decision in one system respects the commitments of the others."
+## Limitations
 
-**0:50 – 2:10 · Live demo** *(open `#/demo`, press Start)*
-- "A collision on I-93. EMS is notified, but nothing is ordered from an alert. After assessment, Boston Medical Center holds its own O-negative units for the patient and requests the shortfall."
-- "The engine checked every depot and hospital, every drone and courier: compatibility, shelf life, battery reserve, weather, airspace. It recommends drones from Depot Alpha — and a coordinator authorises."
-- "Here's the race: ambulance on the left, blood on the right, each with its own ETA. The readiness margin is patient arrival minus blood arrival — positive means the shipment lands first. It doesn't mean blood is ready to transfuse; the hospital still checks and prepares it."
-- "Tomorrow a fictional patient has a red-cell exchange. The emergency just used part of Boston Medical's shelf, and PULSE won't drain it further — it orders the units for consolidated delivery, with a latest feasible dispatch time, and flags the hospital's remaining shortage risk."
-- "ORBIT folds that order into milk runs with routine top-ups. Same orders, far fewer kilometres than one trip each."
-- "Now a second emergency, mid-route. It's served, and the explanation shows what was protected: units reserved for the scheduled patient, vans committed to milk runs. That's the innovation — coordination across competing priorities."
+- The ground network is great-circle distance × circuity, not road geometry.
+- Airspace is shown as illustrative circles.
+- Weather is a perfect forecast.
+- Compatibility is an abstraction.
+- There is one center and no transshipment.
+- Costs leave out regulatory, insurance and infrastructure items.
+- Emissions are operational only.
+- Warm-up length is chosen manually.
 
-**2:10 – 2:40 · Results** *(slide 5 or `#/impact`)*
-"In the Lab, all three policies — ground-only, drone-first and BLOODWING — run on identical seeded demand, with confidence intervals. These are simulation results on synthetic data, and we say so on every screen."
-
-**2:40 – 3:00 · Vision**
-"Next: calibrate with real aggregate data, partner with a blood bank, and run in shadow mode alongside existing workflows. Real use needs EMS integration, clinical oversight, a validated cold chain and aviation authorisation. BLOODWING AI — predict the need, optimize the network, deliver in time."
+All monetary, emission, drone-performance and clinical-timing parameters are preliminary placeholders that need literature review and faculty input. The full list is in section J and in `docs/METHODOLOGY.md`.
