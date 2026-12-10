@@ -89,10 +89,14 @@ export function generateDemand(params: ModelParams, network: Network, seed: numb
   let id = 1;
   for (const p of patients) {
     const cat = cats.get(p.categoryId)!;
-    // A random phase so patients are spread over their cycle at t = 0.
-    let day = rng.int(0, Math.max(0, p.intervalDays - 1));
-    while (day * DAY < horizon + 2 * DAY) {
-      const clinicDay = nextClinicDay(day, clinicDays);
+    // Cycles are counted in clinic days, so load is spread evenly over the clinic week
+    // instead of weekend appointments piling onto the next clinic day. The mean calendar
+    // interval stays ≈ intervalDays.
+    const step = Math.max(1, Math.round((p.intervalDays * clinicDays) / 7));
+    let c = rng.int(0, step - 1); // random phase in the cycle at t = 0
+    for (;;) {
+      const clinicDay = Math.floor(c / clinicDays) * 7 + (c % clinicDays);
+      if (clinicDay * DAY >= horizon + 2 * DAY) break;
       const time = clinicDay * DAY + pickSlot(rng, slots);
       if (time >= 0 && time < horizon) {
         appointments.push({
@@ -111,7 +115,7 @@ export function generateDemand(params: ModelParams, network: Network, seed: numb
           confirmAt: Math.max(0, time - params.demand.confirmLeadHours * 60),
         });
       }
-      day += p.intervalDays + rng.int(-1, 1);
+      c += Math.max(1, step + rng.int(-1, 1));
     }
   }
   appointments.sort((a, b) => a.time - b.time || a.id - b.id);
