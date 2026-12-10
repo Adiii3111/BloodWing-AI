@@ -128,6 +128,34 @@ export function runSensitivity(spec: ExperimentSpec, paramKey: string, values: n
   return out;
 }
 
+export interface GridPoint {
+  a: number;
+  b: number;
+  scenarioId: string;
+  summary: Record<string, Summary>;
+}
+
+/** Two-parameter grid (for sensitivity heatmaps), with common random numbers across cells. */
+export function runGrid(spec: ExperimentSpec, keyA: string, valuesA: number[], keyB: string, valuesB: number[], onProgress?: Progress): GridPoint[] {
+  const out: GridPoint[] = [];
+  const total = valuesA.length * valuesB.length * spec.replications * spec.scenarioIds.length;
+  let done = 0;
+  for (const a of valuesA) {
+    for (const b of valuesB) {
+      const params = withParam(withParam(spec.params, keyA, a), keyB, b);
+      const res = runExperiment({ ...spec, params }, () => {
+        done++;
+        onProgress?.(done, total, `${keyA} = ${a}, ${keyB} = ${b}`);
+      });
+      for (const sid of spec.scenarioIds) {
+        const rs = res.results.filter((r) => r.scenarioId === sid);
+        out.push({ a, b, scenarioId: sid, summary: Object.fromEntries(KPI_DEFS.map((d) => [d.key, summarize(rs.map((r) => r.kpis[d.key]))])) });
+      }
+    }
+  }
+  return out;
+}
+
 export interface FactorDef {
   key: string;
   low: number;

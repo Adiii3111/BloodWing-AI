@@ -157,6 +157,7 @@ function Optimizer() {
                       <th className="num">Units</th>
                       <th className="num">Depart</th>
                       <th className="num">Arrivals</th>
+                      <th className="num">Payload by leg</th>
                       <th className="num">km</th>
                       {mode === 'drone' && <th className="num">Battery end</th>}
                     </tr>
@@ -177,6 +178,7 @@ function Optimizer() {
                             </span>
                           ))}
                         </td>
+                        <td className="num small mono">{r.legs.map((l) => l.payloadUnits).join(' → ')}</td>
                         <td className="num">{fmt(r.km, 1)}</td>
                         {mode === 'drone' && <td className="num">{fmt(r.batteryEndPct, 0)}%</td>}
                       </tr>

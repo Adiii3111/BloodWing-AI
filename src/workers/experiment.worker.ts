@@ -1,12 +1,13 @@
 /// <reference lib="webworker" />
 // Runs experiments off the main thread so the interface stays responsive.
 
-import { runExperiment, runFactorial, runSensitivity, type ExperimentSpec, type FactorDef } from '../engine/analysis/experiment';
+import { runExperiment, runFactorial, runGrid, runSensitivity, type ExperimentSpec, type FactorDef } from '../engine/analysis/experiment';
 
 export type WorkerRequest =
   | { id: number; kind: 'experiment'; spec: ExperimentSpec }
   | { id: number; kind: 'sensitivity'; spec: ExperimentSpec; paramKey: string; values: number[] }
-  | { id: number; kind: 'factorial'; spec: ExperimentSpec; factors: FactorDef[] };
+  | { id: number; kind: 'factorial'; spec: ExperimentSpec; factors: FactorDef[] }
+  | { id: number; kind: 'grid'; spec: ExperimentSpec; keyA: string; valuesA: number[]; keyB: string; valuesB: number[] };
 
 export type WorkerResponse =
   | { id: number; type: 'progress'; done: number; total: number; label: string }
@@ -29,6 +30,7 @@ ctx.onmessage = (ev: MessageEvent<WorkerRequest>) => {
     let result: unknown;
     if (req.kind === 'experiment') result = runExperiment(req.spec, progress);
     else if (req.kind === 'sensitivity') result = runSensitivity(req.spec, req.paramKey, req.values, progress);
+    else if (req.kind === 'grid') result = runGrid(req.spec, req.keyA, req.valuesA, req.keyB, req.valuesB, progress);
     else result = runFactorial(req.spec, req.factors, progress);
     ctx.postMessage({ id: req.id, type: 'result', result } satisfies WorkerResponse);
   } catch (e) {

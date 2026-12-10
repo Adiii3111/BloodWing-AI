@@ -34,12 +34,16 @@ export function InventoryPage() {
   });
 
   const ageHist = useMemo(() => {
-    const bins = Array.from({ length: 9 }, (_, i) => ({ bin: `${i * 5}–${i * 5 + 4}`, center: 0, hospital: 0 }));
+    const shelf = config.params.supply.shelfLifeDays;
+    const width = Math.max(1, Math.ceil(shelf / 8));
+    const nb = Math.ceil(shelf / width);
+    const bins = Array.from({ length: nb }, (_, i) => ({ bin: `${i * width}–${(i + 1) * width - 1}`, center: 0, hospital: 0, transit: 0 }));
     for (const u of units) {
-      if (!(u.status === 'available' || u.status === 'reserved' || u.status === 'at-hospital' || u.status === 'allocated')) continue;
-      const age = (now - u.producedAt) / 1440;
-      const b = bins[Math.min(8, Math.max(0, Math.floor(age / 5)))];
-      if (u.location === 'center') b.center++;
+      if (!(u.status === 'available' || u.status === 'reserved' || u.status === 'at-hospital' || u.status === 'allocated' || u.status === 'in-transit')) continue;
+      const rem = (u.expiresAt - now) / 1440;
+      const b = bins[Math.min(nb - 1, Math.max(0, Math.floor(rem / width)))];
+      if (u.status === 'in-transit') b.transit++;
+      else if (u.location === 'center') b.center++;
       else b.hospital++;
     }
     return bins;
@@ -86,6 +90,9 @@ export function InventoryPage() {
             sub={`${cons.sum} = ${cons.created} created · ${cons.locationErrors} location errors`}
           />
         </div>
+        <Panel title="Blood unit lifecycle">
+          <Lifecycle counts={cons.byStatus} created={cons.created} />
+        </Panel>
         <Panel title="Unit status ledger">
           <div className="row">
             {STATUS_ORDER.map((s) => (
@@ -110,7 +117,7 @@ export function InventoryPage() {
               </BarChart>
             </ResponsiveContainer>
           </ChartPanel>
-          <ChartPanel title="Age of units in stock (days since collection)" filename="unit-age-distribution">
+          <ChartPanel title="Remaining shelf life of units in stock (days)" filename="remaining-shelf-life" note="Units close to the left edge expire soonest; FEFO allocates them first among compatible units.">
             <ResponsiveContainer width="100%" height={240}>
               <BarChart data={ageHist} margin={{ top: 6, right: 8, left: -10, bottom: 0 }}>
                 <CartesianGrid vertical={false} />
@@ -119,6 +126,7 @@ export function InventoryPage() {
                 <Tooltip cursor={{ fill: 'rgba(255,255,255,0.03)' }} />
                 <Legend />
                 <Bar dataKey="center" fill="#8b93a7" name="Center" isAnimationActive={false} />
+                <Bar dataKey="transit" fill="#3fc8e4" name="In transit" isAnimationActive={false} />
                 <Bar dataKey="hospital" fill="#e0344b" name="Hospitals" isAnimationActive={false} />
               </BarChart>
             </ResponsiveContainer>
@@ -258,5 +266,51 @@ function CompatSelect() {
       <option value="identical">ABO/RhD-identical only (chronic-transfusion practice)</option>
       <option value="compatible">ABO/RhD-compatible substitution allowed</option>
     </select>
+  );
+}
+
+function Lifecycle({ counts, created }: { counts: Partial<Record<UnitStatus, number>>; created: number }) {
+  const n = (k: UnitStatus) => counts[k] ?? 0;
+  const main: { label: string; v: number; color: string }[] = [
+    { label: 'Received', v: created, color: '#8b93a7' },
+    { label: 'Available', v: n('available'), color: '#8b93a7' },
+    { label: 'Reserved', v: n('reserved'), color: '#a48cf0' },
+    { label: 'In transit', v: n('in-transit'), color: '#3fc8e4' },
+    { label: 'At hospital', v: n('at-hospital'), color: '#e0344b' },
+    { label: 'Allocated', v: n('allocated'), color: '#e0344b' },
+    { label: 'Transfused', v: n('transfused'), color: '#4fd18b' },
+  ];
+  const side: { label: string; v: number; color: string }[] = [
+    { label: 'Awaiting return', v: n('awaiting-return'), color: '#f0b44c' },
+    { label: 'Expired', v: n('expired'), color: '#f0b44c' },
+    { label: 'Discarded', v: n('discarded'), color: '#f0b44c' },
+    { label: 'Issued to other customers', v: n('issued-other'), color: '#5c6478' },
+  ];
+  const box = (x: { label: string; v: number; color: string }) => (
+    <div key={x.label} style={{ border: '1px solid var(--line-2)', borderTop: `2px solid ${x.color}`, borderRadius: 8, padding: '8px 10px', minWidth: 104, background: 'var(--bg-2)' }}>
+      <div className="tiny muted">{x.label}</div>
+      <div className="mono" style={{ fontSize: 18 }}>
+        {x.v}
+      </div>
+    </div>
+  );
+  return (
+    <div className="stack" style={{ gap: 10 }}>
+      <div className="row tight" style={{ alignItems: 'stretch' }}>
+        {main.map((x, i) => (
+          <div key={x.label} className="row tight" style={{ alignItems: 'center' }}>
+            {box(x)}
+            {i < main.length - 1 && <span className="dim">→</span>}
+          </div>
+        ))}
+      </div>
+      <div className="row tight">
+        <span className="tiny dim" style={{ width: 104 }}>
+          Exits
+        </span>
+        {side.map(box)}
+      </div>
+      <p className="tiny dim">“Received” counts every unit ever created; the other boxes are current counts. Received = Σ all statuses (conservation).</p>
+    </div>
   );
 }

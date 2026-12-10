@@ -96,6 +96,55 @@ export function Overview() {
       />
       <div className="stack">
         <Notice />
+        <div className="grid g3">
+          <Panel title="The healthcare problem">
+            <p className="small" style={{ color: '#c9cfdb' }}>
+              Patients with transfusion-dependent conditions — such as beta-thalassaemia and selected sickle cell disease patients — receive red cells on recurring, scheduled
+              appointments. Their demand is largely predictable, yet hospitals typically hold dedicated stock for it, which ties up perishable units and contributes to wastage.
+            </p>
+          </Panel>
+          <Panel title="The research idea">
+            <p className="small" style={{ color: '#c9cfdb' }}>
+              Turn the scheduled-transfusion share of distribution from an <b>inventory-driven</b> into a <b>patient-demand-driven</b> system: work backward from each appointment,
+              reserve units centrally, and deliver just in time — consolidating hospitals into drone or ground milk-runs. The question is not whether drones replace vans, but whether
+              appointment-driven logistics changes inventory, wastage, reliability, cost and emissions.
+            </p>
+          </Panel>
+          <Panel title="What it does not claim">
+            <ul className="prose small" style={{ margin: 0 }}>
+              <li>Hospitals keep their emergency reserves independently; only stock dedicated to scheduled transfusions is studied.</li>
+              <li>It does not eliminate hospital inventory, and central inventory carries its own holding cost and wastage, which are counted.</li>
+              <li>Delivery ends at hospital receiving; clinical verification and pre-transfusion steps remain and are modelled as time requirements.</li>
+            </ul>
+          </Panel>
+        </div>
+        <Panel title="Foundation: Winter Simulation Conference 2026">
+          <div className="grid g2">
+            <div className="small" style={{ color: '#c9cfdb' }}>
+              <p>
+                <b>Chilkuri, K. R., Kadlabal Sripad, A. and Martagan, T.</b> “Simulation and Performance Evaluation of a Multi-Echelon Perishable Blood Supply Chain with Inter-Hospital
+                Transshipment.” Accepted for presentation and publication, Winter Simulation Conference 2026.
+              </p>
+              <p className="muted">
+                That study simulated a multi-echelon network — stochastic donations and demand, perishability, regional processing centers with capacity limits, community and tertiary
+                hospitals, and inter-hospital transshipment.
+              </p>
+            </div>
+            <div className="small" style={{ color: '#c9cfdb' }}>
+              <p className="muted" style={{ marginBottom: 6 }}>
+                Reported findings that motivate this project:
+              </p>
+              <ul className="prose small" style={{ margin: 0 }}>
+                <li>Inter-hospital inventory sharing can reduce wastage and improve demand satisfaction under certain supply–demand imbalances.</li>
+                <li>Increasing donations beyond processing capacity can increase congestion and wastage.</li>
+              </ul>
+              <p className="muted mt">
+                This project narrows to scheduled chronic transfusions at tertiary hospitals and asks whether appointment-driven JIT delivery and milk-run routing can reduce the stock
+                held for them. It is a distinct, proposed continuation; its novelty has not yet been established.
+              </p>
+            </div>
+          </div>
+        </Panel>
         <Panel title="System architecture — click a component">
           <Architecture />
         </Panel>

@@ -68,3 +68,30 @@ export function liveStats(sim: Simulation): LiveStats {
   }
   return s;
 }
+
+/**
+ * Drone battery state of charge derived from model state: energy of completed and in-progress
+ * legs of the active mission, or a linear recharge between mission return and availability.
+ */
+export function droneBattery(sim: Simulation, vehicleId: number): { pct: number; state: 'flying' | 'charging' | 'full' } {
+  const cap = sim.params.drone.batteryWh;
+  const v = sim.vehicles.find((x) => x.id === vehicleId);
+  if (!v || v.mode !== 'drone' || cap <= 0) return { pct: 100, state: 'full' };
+  const m = v.missionId !== undefined ? sim.missions.get(v.missionId) : undefined;
+  if (m && m.status === 'active') {
+    let used = 0;
+    for (const leg of m.legs) {
+      if (sim.now >= leg.arrive) used += leg.energyWh;
+      else if (sim.now > leg.depart) used += (leg.energyWh * (sim.now - leg.depart)) / Math.max(1e-6, leg.arrive - leg.depart);
+    }
+    return { pct: Math.max(0, 100 - (100 * used) / cap), state: 'flying' };
+  }
+  let last: (typeof m) | undefined;
+  for (const x of sim.missions.values()) if (x.vehicleId === vehicleId && x.status === 'done' && (!last || x.returnAt > last.returnAt)) last = x;
+  if (last && sim.now < v.availableAt && sim.now >= last.returnAt) {
+    const endPct = Math.max(0, 100 - (100 * last.energyWh) / cap);
+    const f = (sim.now - last.returnAt) / Math.max(1e-6, v.availableAt - last.returnAt);
+    return { pct: endPct + (100 - endPct) * Math.min(1, f), state: 'charging' };
+  }
+  return { pct: 100, state: 'full' };
+}

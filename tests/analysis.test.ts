@@ -4,7 +4,7 @@ import { bostonNetwork } from '../src/engine/domain/network';
 import { costs, emissions } from '../src/engine/analysis/economics';
 import { computeKpis } from '../src/engine/analysis/kpis';
 import type { RunRecord } from '../src/engine/analysis/record';
-import { compareToBaseline, factorialEffects, recomputeKpis, runExperiment, runFactorial, summarizeByScenario } from '../src/engine/analysis/experiment';
+import { compareToBaseline, factorialEffects, recomputeKpis, runExperiment, runFactorial, runGrid, summarizeByScenario } from '../src/engine/analysis/experiment';
 import { fastParams } from './helpers';
 
 function record(): RunRecord {
@@ -124,5 +124,13 @@ describe('experiments', () => {
     const runs = runFactorial({ ...spec, scenarioIds: ['S6'], replications: 1 }, [{ key: 'economics.droneCapexUsd', low: 20000, high: 80000 }]);
     const eff = factorialEffects(runs, [{ key: 'economics.droneCapexUsd', low: 20000, high: 80000 }], 'costTotal');
     expect(eff[0].main[0].effect).toBeGreaterThan(0);
+  });
+
+  it('runs a two-parameter grid with one summary per cell', () => {
+    const g = runGrid({ ...spec, scenarioIds: ['S6'], replications: 1 }, 'drone.fleetSize', [1, 4], 'demand.demandScale', [0.5, 1]);
+    expect(g).toHaveLength(4);
+    const cell = (a: number, b: number) => g.find((x) => x.a === a && x.b === b)!.summary.missions.mean;
+    expect(cell(1, 0.5)).toBeLessThanOrEqual(cell(1, 1) + 1e-9 + 50);
+    expect(g.every((x) => x.summary.costTotal.n === 1)).toBe(true);
   });
 });

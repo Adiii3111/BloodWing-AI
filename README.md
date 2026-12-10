@@ -20,7 +20,7 @@ All of it runs as a static web app in the browser.
 - **Hiranmai**, researcher
 - **Prof. Tugce Martagan**, proposed faculty collaborator, subject to her agreement
 
-This project builds on Chilkuri, Kadlabal Sripad and Martagan, *"Simulation and Performance Evaluation of a Multi-Echelon Perishable Blood Supply Chain with Inter-Hospital Transshipment"*, Winter Simulation Conference 2026.
+This project builds on Krithik Reddy Chilkuri, Aditya Kadlabal Sripad and Prof. Tugce Martagan, *"Simulation and Performance Evaluation of a Multi-Echelon Perishable Blood Supply Chain with Inter-Hospital Transshipment"*, Winter Simulation Conference 2026.
 
 ## Scope
 
@@ -59,13 +59,13 @@ The hypotheses are listed in the app (Overview) and are written to be tested, no
 | Key | Section | What it does |
 |---|---|---|
 | A | Overview | Interactive architecture diagram, research questions, hypotheses, scope, team |
-| B | Mission Control | Live map, fleet status, active missions and KPIs read from the running model, inventory chart, event log |
+| B | Mission Control | Live map, fleet status with drone battery state, active missions, upcoming transfusions with deadline countdowns, operational alerts, KPIs read from the running model, inventory chart, event log |
 | C | Patient Scheduling | Synthetic patient register, configurable categories, appointment calendar, interventions (cancel, reschedule, change quantity, add appointment) |
-| D | Inventory | Unit status ledger, conservation check, stock by group, age distribution, FEFO unit browser |
+| D | Inventory | Unit lifecycle flow, status ledger, conservation check, stock by group, remaining shelf life, FEFO unit browser |
 | E | JIT Studio | Backward schedule (Gantt) for drone and ground, feasibility checks with stated reasons, ground contingency, what the simulation actually did |
 | F | Fleet & Milk-Run | CVRPTW sandbox comparing drone and ground on the same requests; network editor (digital twin); fleet and weather parameters |
 | G | Simulation Studio | Seed, replication, horizon, warm-up, speed, pause, resume, reset, run to end; run KPIs; event log export |
-| H | Research Lab | Scenario experiments with replications and common random numbers, 95% CIs, paired comparisons, sensitivity sweeps, 2^k factorial designs, CSV export |
+| H | Research Lab | Scenario experiments with replications and common random numbers, 95% CIs, paired comparisons, sensitivity sweeps, two-parameter sensitivity heatmaps, wastage-vs-fulfilment trade-off, 2^k factorial designs, CSV export |
 | I | Economics & Sustainability | Cost breakdown, operational CO₂e, unit economics, break-even, all recomputed without re-simulating |
 | J | Methodology | Formulation, algorithms, assumption registry (109 parameters with classifications), KPI definitions (47), in-browser verification checks, limitations, references |
 | K | Reports | Configuration import and export (JSON), experiment JSON and CSV, Markdown report, event-log, appointment and mission CSVs, print view |
@@ -118,12 +118,12 @@ npm run build        # static site in dist/
 
 ## Testing
 
-The suite in `tests/` (66 tests) covers:
+The suite in `tests/` (67 tests) covers:
 - inventory conservation, no double allocation, no use of expired units, FEFO, compatibility, profiles and maximum age;
 - JIT times, payload, battery, return to base, cold chain, airspace, receiving points and operating hours;
 - feasibility and capacity of milk-run routes, fleet limits, the exact solution never worse than the heuristic, and seed reproducibility;
 - common random numbers, cancellation release, and the cost, emissions and KPI arithmetic;
-- t-quantiles, paired comparisons and factorial effects;
+- t-quantiles, paired comparisons, factorial effects and two-parameter grids;
 - extreme cases: zero blood, zero drones, zero drones with no contingency, four times demand, insufficient payload, insufficient battery, severe weather every day, infeasible deadlines, all appointments cancelled, all hospitals at the same moment, and manual interventions.
 
 ## Deployment

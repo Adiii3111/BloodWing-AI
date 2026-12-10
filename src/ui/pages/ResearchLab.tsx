@@ -1,10 +1,10 @@
 import { useMemo, useRef, useState } from 'react';
-import { Bar, BarChart, CartesianGrid, ErrorBar, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { Bar, BarChart, CartesianGrid, ErrorBar, Legend, Line, LineChart, ResponsiveContainer, Scatter, ScatterChart, Tooltip, XAxis, YAxis, ZAxis } from 'recharts';
 import { useStore } from '../state/store';
 import { Badge, ChartPanel, Empty, PageHead, Panel, Tabs } from '../components/ui';
 import { SCENARIOS, SCENARIO_BY_ID } from '../../engine/domain/scenarios';
 import { KPI_BY_KEY, KPI_DEFS } from '../../engine/analysis/kpis';
-import { compareToBaseline, factorialEffects, summarizeByScenario, type ExperimentResult, type ExperimentSpec, type FactorDef, type FactorialRun, type SensitivityPoint } from '../../engine/analysis/experiment';
+import { compareToBaseline, factorialEffects, summarizeByScenario, type ExperimentResult, type ExperimentSpec, type FactorDef, type FactorialRun, type GridPoint, type SensitivityPoint } from '../../engine/analysis/experiment';
 import { PARAM_DEFS, PARAM_DEF_BY_KEY, getParam } from '../../engine/domain/params';
 import { runInWorker, type RunningJob } from '../state/worker';
 import { fmt } from '../format';
@@ -258,6 +258,31 @@ function ExperimentTab() {
               </table>
             </div>
           </Panel>
+          <ChartPanel
+            title="Trade-off: wastage rate (y) vs scheduled-transfusion fulfilment (x)"
+            filename="tradeoff-wastage-fulfilment"
+            note="Each point is one replication. Lower-right is better (high fulfilment, low wastage). Wastage includes expiry at the center and hospitals, so centralising inventory does not hide its losses."
+          >
+            <ResponsiveContainer width="100%" height={320}>
+              <ScatterChart margin={{ top: 10, right: 16, left: 0, bottom: 10 }}>
+                <CartesianGrid />
+                <XAxis type="number" dataKey="x" name="Fulfilment" unit="%" domain={['auto', 'auto']} />
+                <YAxis type="number" dataKey="y" name="Wastage" unit="%" domain={['auto', 'auto']} />
+                <ZAxis range={[60, 60]} />
+                <Tooltip cursor={{ strokeDasharray: '3 3' }} formatter={(v: number) => fmt(v, 2)} />
+                <Legend />
+                {experiment.spec.scenarioIds.map((id) => (
+                  <Scatter
+                    key={id}
+                    name={id}
+                    fill={SC_COLOR[id]}
+                    isAnimationActive={false}
+                    data={experiment.results.filter((r) => r.scenarioId === id).map((r) => ({ x: r.kpis.fulfilmentRate, y: r.kpis.wastageRate }))}
+                  />
+                ))}
+              </ScatterChart>
+            </ResponsiveContainer>
+          </ChartPanel>
         </>
       )}
     </div>
@@ -561,8 +586,150 @@ function FactorialTab() {
   );
 }
 
+function heatColor(t: number) {
+  // Sequential midnight → cyan scale; t in [0, 1].
+  const c0 = [18, 22, 32];
+  const c1 = [63, 200, 228];
+  const k = Math.max(0, Math.min(1, t));
+  return `rgb(${c0.map((a, i) => Math.round(a + (c1[i] - a) * k)).join(',')})`;
+}
+
+function HeatmapTab() {
+  const { config } = useStore();
+  const [keyA, setKeyA] = useState('drone.fleetSize');
+  const [keyB, setKeyB] = useState('demand.demandScale');
+  const [valsA, setValsA] = useState('2, 3, 4, 6');
+  const [valsB, setValsB] = useState('0.5, 1, 1.5, 2');
+  const [scenario, setScenario] = useState('S6');
+  const [reps, setReps] = useState(2);
+  const [kpi, setKpi] = useState('onTimeFulfilmentRate');
+  const [res, setRes] = useState<{ keyA: string; keyB: string; a: number[]; b: number[]; points: GridPoint[] } | null>(null);
+  const { progress, error, start, cancel } = useJob();
+  const parse = (t: string) => t.split(/[,\s]+/).map(Number).filter((v) => Number.isFinite(v));
+  const a = parse(valsA);
+  const b = parse(valsB);
+  const kd = KPI_BY_KEY[kpi];
+  const values = res ? res.points.map((p) => p.summary[kpi].mean).filter(Number.isFinite) : [];
+  const lo = Math.min(...values);
+  const hi = Math.max(...values);
+  const norm = (v: number) => {
+    if (!Number.isFinite(v) || hi === lo) return 0.5;
+    const t = (v - lo) / (hi - lo);
+    return kd.better === 'lower' ? 1 - t : t;
+  };
+  return (
+    <div className="stack">
+      <Panel title="Two-parameter sensitivity heatmap">
+        <div className="stack" style={{ gap: 10 }}>
+          {[
+            { k: keyA, setK: setKeyA, v: valsA, setV: setValsA, label: 'Rows' },
+            { k: keyB, setK: setKeyB, v: valsB, setV: setValsB, label: 'Columns' },
+          ].map((f) => (
+            <div className="row" key={f.label}>
+              <span className="small muted" style={{ width: 60 }}>
+                {f.label}
+              </span>
+              <select className="input" style={{ width: 300 }} value={f.k} onChange={(e) => f.setK(e.target.value)} aria-label={`${f.label} parameter`}>
+                {PARAM_DEFS.map((d) => (
+                  <option key={d.key} value={d.key}>
+                    {d.group} · {d.label}
+                  </option>
+                ))}
+              </select>
+              <input className="input mono" style={{ flex: 1, minWidth: 160 }} value={f.v} onChange={(e) => f.setV(e.target.value)} aria-label={`${f.label} values`} />
+              <span className="tiny dim">{PARAM_DEF_BY_KEY[f.k]?.unit}</span>
+            </div>
+          ))}
+          <div className="row">
+            <select className="input" style={{ width: 240 }} value={scenario} onChange={(e) => setScenario(e.target.value)} aria-label="Scenario">
+              {SCENARIOS.map((sc) => (
+                <option key={sc.id} value={sc.id}>
+                  {sc.short}
+                </option>
+              ))}
+            </select>
+            <label className="row tight small muted">
+              Replications
+              <input className="input mono" style={{ width: 70 }} type="number" min={1} max={20} value={reps} onChange={(e) => setReps(Math.max(1, Math.min(20, Number(e.target.value) || 1)))} />
+            </label>
+            <button
+              className="btn primary"
+              disabled={!!progress || a.length === 0 || b.length === 0 || keyA === keyB}
+              onClick={() =>
+                start<GridPoint[]>(
+                  { kind: 'grid', spec: { name: 'grid', params: config.params, network: config.network, scenarioIds: [scenario], replications: reps, seed: config.seed }, keyA, valuesA: a, keyB, valuesB: b },
+                  (points) => setRes({ keyA, keyB, a, b, points }),
+                )
+              }
+            >
+              Run {a.length * b.length * reps} simulations
+            </button>
+          </div>
+          {keyA === keyB && <div className="callout crimson small">Choose two different parameters.</div>}
+          {progress && <ProgressBar p={progress} onCancel={cancel} />}
+          {error && <div className="callout crimson small">{error}</div>}
+        </div>
+      </Panel>
+      {res && (
+        <Panel
+          title={`${kd.label} (${kd.unit}) — ${res.points[0]?.scenarioId}`}
+          actions={
+            <>
+              <select className="input" style={{ width: 230, height: 26 }} value={kpi} onChange={(e) => setKpi(e.target.value)} aria-label="KPI">
+                {KPI_DEFS.map((d) => (
+                  <option key={d.key} value={d.key}>
+                    {d.label}
+                  </option>
+                ))}
+              </select>
+              <button className="btn sm ghost" onClick={() => downloadCsv('sensitivity-grid.csv', res.points.map((p) => ({ [res.keyA]: p.a, [res.keyB]: p.b, scenario: p.scenarioId, ...Object.fromEntries(KPI_DEFS.map((d) => [d.key, p.summary[d.key].mean])) })))}>
+                CSV
+              </button>
+            </>
+          }
+        >
+          <div style={{ overflowX: 'auto' }}>
+            <table className="t" style={{ width: 'auto' }}>
+              <thead>
+                <tr>
+                  <th>
+                    {PARAM_DEF_BY_KEY[res.keyA]?.label} ↓ / {PARAM_DEF_BY_KEY[res.keyB]?.label} →
+                  </th>
+                  {res.b.map((v) => (
+                    <th key={v} className="num">
+                      {v}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {res.a.map((va) => (
+                  <tr key={va}>
+                    <td className="mono">{va}</td>
+                    {res.b.map((vb) => {
+                      const p = res.points.find((x) => x.a === va && x.b === vb);
+                      const m = p?.summary[kpi].mean ?? NaN;
+                      const t = norm(m);
+                      return (
+                        <td key={vb} className="num" style={{ background: heatColor(t), color: t > 0.6 ? '#090b10' : '#e6e9ef', minWidth: 88 }} title={`± ${fmt(p?.summary[kpi].halfWidth, kd.digits)} (95% CI half-width)`}>
+                          {fmt(m, kd.digits)}
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="tiny dim mt">Cell = mean over replications (hover for the CI half-width). Brighter = better for this KPI ({kd.better === 'neutral' ? 'neutral: brighter = higher' : `${kd.better} is better`}). Common random numbers across cells.</p>
+        </Panel>
+      )}
+    </div>
+  );
+}
+
 export function ResearchLab() {
-  const [tab, setTab] = useState<'experiment' | 'sensitivity' | 'factorial'>('experiment');
+  const [tab, setTab] = useState<'experiment' | 'sensitivity' | 'heatmap' | 'factorial'>('experiment');
   return (
     <>
       <PageHead
@@ -576,11 +743,13 @@ export function ResearchLab() {
         tabs={[
           { id: 'experiment', label: 'Scenario experiment' },
           { id: 'sensitivity', label: 'Sensitivity' },
+          { id: 'heatmap', label: 'Sensitivity heatmap' },
           { id: 'factorial', label: 'Factorial design' },
         ]}
       />
       {tab === 'experiment' && <ExperimentTab />}
       {tab === 'sensitivity' && <SensitivityTab />}
+      {tab === 'heatmap' && <HeatmapTab />}
       {tab === 'factorial' && <FactorialTab />}
     </>
   );
