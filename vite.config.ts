@@ -1,10 +1,11 @@
-import { defineConfig } from 'vite';
+import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
-import tailwindcss from '@tailwindcss/vite';
 
-// Relative base + hash routing: the build works from any sub-path (GitHub Pages, Vercel, a USB stick).
+// Relative base + hash routing: the static build works from any sub-path (GitHub Pages included).
 export default defineConfig({
   base: './',
-  plugins: [react(), tailwindcss()],
-  build: { chunkSizeWarningLimit: 1200 },
+  plugins: [react()],
+  worker: { format: 'es' },
+  build: { chunkSizeWarningLimit: 1500 },
+  test: { include: ['tests/**/*.test.ts'], testTimeout: 60000 },
 });
