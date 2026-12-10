@@ -58,7 +58,7 @@ export function Reports() {
   return (
     <>
       <PageHead
-        eyebrow="K · Reports"
+        eyebrow="Reports"
         title="Reports and reproducibility"
         lede="Export configurations, results and logs so every number can be reproduced: a saved configuration plus seed and replication count regenerates the same experiment."
         actions={

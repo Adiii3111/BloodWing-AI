@@ -4,7 +4,7 @@ import { SCENARIOS } from '../../engine/domain/scenarios';
 
 const SPEEDS = [
   { value: 30, label: '30×' },
-  { value: 120, label: '2 h/s' },
+  { value: 240, label: '4 h/s' },
   { value: 480, label: '8 h/s' },
   { value: 1440, label: '1 d/s' },
 ];

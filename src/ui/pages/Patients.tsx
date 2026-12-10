@@ -7,7 +7,7 @@ import { BLOOD_GROUPS, type BloodGroup, type PatientCategory } from '../../engin
 import { fmt, simTime } from '../format';
 import { downloadCsv } from '../download';
 
-const HOSP_COLORS = ['#e0344b', '#3fc8e4', '#f0b44c', '#4fd18b', '#a48cf0', '#e98bbd', '#8b93a7', '#5fa8ff', '#d9a066'];
+const HOSP_COLORS = ['var(--crimson)', 'var(--cyan)', 'var(--amber)', 'var(--green)', 'var(--violet)', 'var(--pink)', 'var(--muted)', 'var(--blue2)', 'var(--sand)'];
 
 function CategoryEditor() {
   const { config, setParams } = useStore();
@@ -245,7 +245,7 @@ export function Patients() {
   return (
     <>
       <PageHead
-        eyebrow="C · Patient Scheduling"
+        eyebrow="Patients & appointments"
         title="Synthetic patients and scheduled transfusions"
         lede="The patient generator creates synthetic chronically transfused patients per hospital and expands them into appointments over the horizon, with cancellations, reschedules and quantity changes revealed at random notice times."
       />

@@ -16,6 +16,8 @@ export interface Config {
   scenarioId: string;
   seed: number;
   replication: number;
+  /** Use only the first N hospitals of the network (null = all). Hidden hospitals are kept. */
+  hospitalCount: number | null;
 }
 
 export interface SavedConfig extends Config {
@@ -26,7 +28,7 @@ export interface SavedConfig extends Config {
 const STORAGE_KEY = 'bloodwing.config.v2';
 
 function defaultConfig(): Config {
-  return { params: defaultParams(), network: bostonNetwork(), scenarioId: 'S6', seed: 2026, replication: 0 };
+  return { params: defaultParams(), network: bostonNetwork(), scenarioId: 'S6', seed: 2026, replication: 0, hospitalCount: null };
 }
 
 /** Merge a stored or imported config onto defaults, so new parameters get default values. */
@@ -52,7 +54,17 @@ export function mergeConfig(raw: unknown): Config {
     scenarioId: r.scenarioId && SCENARIO_BY_ID[r.scenarioId] ? r.scenarioId : base.scenarioId,
     seed: Number.isFinite(r.seed) ? Number(r.seed) : base.seed,
     replication: Number.isFinite(r.replication) ? Number(r.replication) : 0,
+    hospitalCount: Number.isFinite(r.hospitalCount) && Number(r.hospitalCount) >= 1 ? Math.round(Number(r.hospitalCount)) : null,
   };
+}
+
+/** The network actually simulated: all non-hospital sites plus the first N hospitals. */
+export function effectiveNetwork(c: Pick<Config, 'network' | 'hospitalCount'>): Network {
+  const n = c.hospitalCount;
+  const hospitals = c.network.facilities.filter((f) => f.kind === 'hospital');
+  if (n === null || n >= hospitals.length) return c.network;
+  const keep = new Set(hospitals.slice(0, Math.max(1, n)).map((f) => f.id));
+  return { ...c.network, facilities: c.network.facilities.filter((f) => f.kind !== 'hospital' || keep.has(f.id)) };
 }
 
 function loadConfig(): Config {
@@ -74,11 +86,15 @@ function saveConfig(c: Config) {
 }
 
 function buildSim(c: Config): Simulation {
-  return new Simulation({ params: c.params, network: c.network, scenario: SCENARIO_BY_ID[c.scenarioId], seed: c.seed, replication: c.replication, recordEvents: true });
+  return new Simulation({ params: c.params, network: effectiveNetwork(c), scenario: SCENARIO_BY_ID[c.scenarioId], seed: c.seed, replication: c.replication, recordEvents: true });
 }
 
 interface Store {
+  /** Configuration as simulated: \`network\` is the effective network (hospital count applied). */
   config: Config;
+  /** The full network including hospitals hidden by the hospital-count setting. */
+  fullNetwork: Network;
+  setHospitalCount: (n: number | null) => void;
   setParams: (f: (p: ModelParams) => void) => void;
   setNetwork: (n: Network) => void;
   setScenario: (id: string) => void;
@@ -108,7 +124,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [sim, setSim] = useState<Simulation>(() => buildSim(config));
   const [tick, setTick] = useState(0);
   const [playing, setPlaying] = useState(false);
-  const [speed, setSpeed] = useState(120); // simulated minutes per real second
+  const [speed, setSpeed] = useState(240); // simulated minutes per real second
   const [experiment, setExperiment] = useState<ExperimentResult | null>(null);
   const simRef = useRef(sim);
   simRef.current = sim;
@@ -177,11 +193,24 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setConfig((c) => ({ ...c }));
   }, []);
 
+  const view = useMemo<Config>(() => ({ ...config, network: effectiveNetwork(config) }), [config]);
+
   const value = useMemo<Store>(
     () => ({
-      config,
+      config: view,
+      fullNetwork: config.network,
+      setHospitalCount: (hospitalCount) => setConfig((c) => ({ ...c, hospitalCount })),
       setParams,
-      setNetwork: (network) => setConfig((c) => ({ ...c, network })),
+      // Edits made on the effective network keep hidden hospitals (appended after the visible ones).
+      setNetwork: (network) =>
+        setConfig((c) => {
+          const ids = new Set(network.facilities.map((f) => f.id));
+          const visible = new Set(effectiveNetwork(c).facilities.map((f) => f.id));
+          const hidden = c.network.facilities.filter((f) => f.kind === 'hospital' && !visible.has(f.id) && !ids.has(f.id));
+          if (hidden.length === 0 || network.id !== c.network.id) return { ...c, network, hospitalCount: network.id !== c.network.id ? null : c.hospitalCount };
+          const count = network.facilities.filter((f) => f.kind === 'hospital').length;
+          return { ...c, network: { ...network, facilities: [...network.facilities, ...hidden] }, hospitalCount: count };
+        }),
       setScenario: (scenarioId) => setConfig((c) => ({ ...c, scenarioId })),
       setSeed: (seed, replication) => setConfig((c) => ({ ...c, seed, replication: replication ?? c.replication })),
       replaceConfig: (c) => setConfig(mergeConfig(c)),
@@ -190,7 +219,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       sim,
       tick,
       playing,
-      setPlaying,
+      // Pausing re-renders once so every view shows the exact paused model state.
+      setPlaying: (b: boolean) => {
+        setPlaying(b);
+        if (!b) setTick((t) => t + 1);
+      },
       speed,
       setSpeed,
       step,
@@ -200,7 +233,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       experiment,
       setExperiment,
     }),
-    [config, setParams, sim, tick, playing, speed, step, runToEnd, resetSim, experiment],
+    [config, view, setParams, sim, tick, playing, speed, step, runToEnd, resetSim, experiment],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

@@ -37,6 +37,9 @@ export function downloadSvg(container: HTMLElement | null, filename: string) {
   if (!svg) return;
   const clone = svg.cloneNode(true) as SVGElement;
   clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
-  clone.setAttribute('style', 'background:#121620;font-family:Inter,sans-serif');
-  download(filename, new XMLSerializer().serializeToString(clone), 'image/svg+xml');
+  const css = getComputedStyle(document.documentElement);
+  clone.setAttribute('style', `background:${css.getPropertyValue('--panel').trim() || '#fff'};font-family:Inter,sans-serif`);
+  // Theme colours are CSS variables on screen; resolve them so the file stands alone.
+  const text = new XMLSerializer().serializeToString(clone).replace(/var\((--[a-z0-9-]+)\)/gi, (m, name: string) => css.getPropertyValue(name).trim() || m);
+  download(filename, text, 'image/svg+xml');
 }

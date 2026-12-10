@@ -10,8 +10,8 @@ import { REASON_LABEL, type Facility, type Mode, type Network } from '../../engi
 import { clock, fmt, minutes } from '../format';
 import { downloadJson } from '../download';
 
-const DRONE_SHADES = ['#3fc8e4', '#7fdcf0', '#2aa3bd', '#b3ecf7', '#1f7f94', '#5fd0e8'];
-const GROUND_SHADES = ['#f0b44c', '#f5cd85', '#c98f2c', '#ffe0a8'];
+const DRONE_SHADES = ['var(--cyan)', '#4f8fc4', '#1f5a8a', '#7aa9d4', '#2c74b0', '#5b7fa6'];
+const GROUND_SHADES = ['var(--amber)', '#c98f2c', '#9c6a14', '#d9a85a'];
 
 interface StopRow {
   id: string;
@@ -396,7 +396,7 @@ export function FleetOptimizer() {
   return (
     <>
       <PageHead
-        eyebrow="F · Fleet & Milk-Run Optimizer"
+        eyebrow="Fleet & Milk-Run Optimizer"
         title="Capacitated routing with time windows"
         lede="The optimizer used inside the simulation, exposed as a sandbox. Drone routes respect payload, battery with reserve and return to base, cold-chain hold time, operating hours and restricted corridors; ground consolidation solves the same requests as a baseline."
       />

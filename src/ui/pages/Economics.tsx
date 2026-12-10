@@ -11,13 +11,13 @@ import { fmt, usd } from '../format';
 import { downloadCsv } from '../download';
 
 const COST_PARTS = [
-  { key: 'costOwnership', label: 'Fleet ownership', color: '#5fa8ff' },
-  { key: 'costEnergy', label: 'Energy & fuel', color: '#3fc8e4' },
-  { key: 'costMaintenance', label: 'Maintenance', color: '#a48cf0' },
-  { key: 'costLabor', label: 'Labour', color: '#f0b44c' },
-  { key: 'costPackaging', label: 'Packaging', color: '#8b93a7' },
-  { key: 'costHolding', label: 'Inventory holding', color: '#4fd18b' },
-  { key: 'costWastage', label: 'Wastage', color: '#e0344b' },
+  { key: 'costOwnership', label: 'Fleet ownership', color: 'var(--blue2)' },
+  { key: 'costEnergy', label: 'Energy & fuel', color: 'var(--cyan)' },
+  { key: 'costMaintenance', label: 'Maintenance', color: 'var(--violet)' },
+  { key: 'costLabor', label: 'Labour', color: 'var(--amber)' },
+  { key: 'costPackaging', label: 'Packaging', color: 'var(--muted)' },
+  { key: 'costHolding', label: 'Inventory holding', color: 'var(--green)' },
+  { key: 'costWastage', label: 'Wastage', color: 'var(--crimson)' },
 ];
 
 const ECON_KEYS = PARAM_DEFS.filter((d) => d.group === 'Economics' || d.group === 'Emissions').map((d) => d.key);
@@ -92,7 +92,7 @@ export function Economics() {
   if (!experiment || !results) {
     return (
       <>
-        <PageHead eyebrow="I · Economics & Sustainability" title="Cost, emissions and break-even" />
+        <PageHead eyebrow="Economics & Sustainability" title="Cost, emissions and break-even" />
         <Panel>
           <Empty>
             <p>Economic analysis uses the replicated results from the Research Lab so that costs carry confidence intervals.</p>
@@ -110,7 +110,7 @@ export function Economics() {
   return (
     <>
       <PageHead
-        eyebrow="I · Economics & Sustainability"
+        eyebrow="Economics & Sustainability"
         title="Cost, emissions and break-even"
         lede="Activity-based costs and operational emissions, recomputed from the stored run records whenever an economic parameter changes — no re-simulation. All monetary and emission factors are preliminary placeholders."
         actions={
@@ -147,8 +147,8 @@ export function Economics() {
                 <YAxis />
                 <Tooltip cursor={{ fill: 'rgba(255,255,255,0.03)' }} formatter={(v: number) => fmt(v, 1)} />
                 <Legend />
-                <Bar dataKey="ground" name="Ground (diesel)" stackId="e" fill="#f0b44c" isAnimationActive={false} />
-                <Bar dataKey="drone" name="Drone (grid electricity)" stackId="e" fill="#3fc8e4" isAnimationActive={false} />
+                <Bar dataKey="ground" name="Ground (diesel)" stackId="e" fill="var(--amber)" isAnimationActive={false} />
+                <Bar dataKey="drone" name="Drone (grid electricity)" stackId="e" fill="var(--cyan)" isAnimationActive={false} />
               </BarChart>
             </ResponsiveContainer>
           </ChartPanel>
@@ -245,10 +245,10 @@ export function Economics() {
                   <XAxis dataKey="v" type="number" domain={['dataMin', 'dataMax']} tickFormatter={(v: number) => fmt(v, v > 100 ? 0 : 2)} />
                   <YAxis tickFormatter={(v: number) => `$${fmt(v / 1000, 1)}k`} />
                   <Tooltip formatter={(v: number) => usd(v)} labelFormatter={(v: number) => `${fmt(v, 2)} ${breakEven.def.unit}`} />
-                  <ReferenceLine y={0} stroke="#5c6478" />
-                  {breakEven.value !== null && <ReferenceLine x={breakEven.value} stroke="#e0344b" strokeDasharray="4 4" />}
-                  <ReferenceLine x={breakEven.current} stroke="#3fc8e4" strokeDasharray="2 4" />
-                  <Line dataKey="diff" stroke="#e6e9ef" strokeWidth={2} dot={false} isAnimationActive={false} name="Cost difference" />
+                  <ReferenceLine y={0} stroke="var(--dim)" />
+                  {breakEven.value !== null && <ReferenceLine x={breakEven.value} stroke="var(--crimson)" strokeDasharray="4 4" />}
+                  <ReferenceLine x={breakEven.current} stroke="var(--cyan)" strokeDasharray="2 4" />
+                  <Line dataKey="diff" stroke="var(--text)" strokeWidth={2} dot={false} isAnimationActive={false} name="Cost difference" />
                 </LineChart>
               </ResponsiveContainer>
             </ChartPanel>

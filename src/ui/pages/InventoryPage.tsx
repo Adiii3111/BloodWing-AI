@@ -70,7 +70,7 @@ export function InventoryPage() {
   return (
     <>
       <PageHead
-        eyebrow="D · Inventory"
+        eyebrow="Inventory"
         title="Unit-level inventory"
         lede="Every red-cell unit is an individual record with a status machine. Allocation is first-expiring-first-out among compatible units; illegal transitions, double allocation and use of expired units are rejected by the engine."
       />
@@ -112,8 +112,8 @@ export function InventoryPage() {
                 <YAxis allowDecimals={false} />
                 <Tooltip cursor={{ fill: 'rgba(255,255,255,0.03)' }} />
                 <Legend />
-                <Bar dataKey="available" stackId="a" fill="#8b93a7" name="Available" isAnimationActive={false} />
-                <Bar dataKey="reserved" stackId="a" fill="#a48cf0" name="Reserved" isAnimationActive={false} />
+                <Bar dataKey="available" stackId="a" fill="var(--muted)" name="Available" isAnimationActive={false} />
+                <Bar dataKey="reserved" stackId="a" fill="var(--violet)" name="Reserved" isAnimationActive={false} />
               </BarChart>
             </ResponsiveContainer>
           </ChartPanel>
@@ -125,9 +125,9 @@ export function InventoryPage() {
                 <YAxis allowDecimals={false} />
                 <Tooltip cursor={{ fill: 'rgba(255,255,255,0.03)' }} />
                 <Legend />
-                <Bar dataKey="center" fill="#8b93a7" name="Center" isAnimationActive={false} />
-                <Bar dataKey="transit" fill="#3fc8e4" name="In transit" isAnimationActive={false} />
-                <Bar dataKey="hospital" fill="#e0344b" name="Hospitals" isAnimationActive={false} />
+                <Bar dataKey="center" fill="var(--muted)" name="Center" isAnimationActive={false} />
+                <Bar dataKey="transit" fill="var(--cyan)" name="In transit" isAnimationActive={false} />
+                <Bar dataKey="hospital" fill="var(--crimson)" name="Hospitals" isAnimationActive={false} />
               </BarChart>
             </ResponsiveContainer>
           </ChartPanel>
@@ -163,8 +163,8 @@ export function InventoryPage() {
                 <YAxis />
                 <Tooltip labelFormatter={(d: number) => simTime(d * 1440)} />
                 <Legend />
-                <Line dataKey="transfused" name="Transfused (all)" stroke="#4fd18b" dot={false} isAnimationActive={false} />
-                <Line dataKey="expired" name="Expired" stroke="#f0b44c" dot={false} isAnimationActive={false} />
+                <Line dataKey="transfused" name="Transfused (all)" stroke="var(--green)" dot={false} isAnimationActive={false} />
+                <Line dataKey="expired" name="Expired" stroke="var(--amber)" dot={false} isAnimationActive={false} />
               </LineChart>
             </ResponsiveContainer>
           </ChartPanel>
@@ -272,19 +272,19 @@ function CompatSelect() {
 function Lifecycle({ counts, created }: { counts: Partial<Record<UnitStatus, number>>; created: number }) {
   const n = (k: UnitStatus) => counts[k] ?? 0;
   const main: { label: string; v: number; color: string }[] = [
-    { label: 'Received', v: created, color: '#8b93a7' },
-    { label: 'Available', v: n('available'), color: '#8b93a7' },
-    { label: 'Reserved', v: n('reserved'), color: '#a48cf0' },
-    { label: 'In transit', v: n('in-transit'), color: '#3fc8e4' },
-    { label: 'At hospital', v: n('at-hospital'), color: '#e0344b' },
-    { label: 'Allocated', v: n('allocated'), color: '#e0344b' },
-    { label: 'Transfused', v: n('transfused'), color: '#4fd18b' },
+    { label: 'Received', v: created, color: 'var(--muted)' },
+    { label: 'Available', v: n('available'), color: 'var(--muted)' },
+    { label: 'Reserved', v: n('reserved'), color: 'var(--violet)' },
+    { label: 'In transit', v: n('in-transit'), color: 'var(--cyan)' },
+    { label: 'At hospital', v: n('at-hospital'), color: 'var(--crimson)' },
+    { label: 'Allocated', v: n('allocated'), color: 'var(--crimson)' },
+    { label: 'Transfused', v: n('transfused'), color: 'var(--green)' },
   ];
   const side: { label: string; v: number; color: string }[] = [
-    { label: 'Awaiting return', v: n('awaiting-return'), color: '#f0b44c' },
-    { label: 'Expired', v: n('expired'), color: '#f0b44c' },
-    { label: 'Discarded', v: n('discarded'), color: '#f0b44c' },
-    { label: 'Issued to other customers', v: n('issued-other'), color: '#5c6478' },
+    { label: 'Awaiting return', v: n('awaiting-return'), color: 'var(--amber)' },
+    { label: 'Expired', v: n('expired'), color: 'var(--amber)' },
+    { label: 'Discarded', v: n('discarded'), color: 'var(--amber)' },
+    { label: 'Issued to other customers', v: n('issued-other'), color: 'var(--dim)' },
   ];
   const box = (x: { label: string; v: number; color: string }) => (
     <div key={x.label} style={{ border: '1px solid var(--line-2)', borderTop: `2px solid ${x.color}`, borderRadius: 8, padding: '8px 10px', minWidth: 104, background: 'var(--bg-2)' }}>

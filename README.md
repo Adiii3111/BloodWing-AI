@@ -54,23 +54,21 @@ The hypotheses are listed in the app (Overview) and are written to be tested, no
 | S6 | Drone (+ ground contingency) | JIT milk-run |
 | H1 | Drone-first + full ground fleet | JIT milk-run (hybrid) |
 
-## Sections of the app
+## How the app is organised
 
-| Key | Section | What it does |
-|---|---|---|
-| A | Overview | Interactive architecture diagram, research questions, hypotheses, scope, team |
-| B | Mission Control | Live map, fleet status with drone battery state, active missions, upcoming transfusions with deadline countdowns, operational alerts, KPIs read from the running model, inventory chart, event log |
-| C | Patient Scheduling | Synthetic patient register, configurable categories, appointment calendar, interventions (cancel, reschedule, change quantity, add appointment) |
-| D | Inventory | Unit lifecycle flow, status ledger, conservation check, stock by group, remaining shelf life, FEFO unit browser |
-| E | JIT Studio | Backward schedule (Gantt) for drone and ground, feasibility checks with stated reasons, ground contingency, what the simulation actually did |
-| F | Fleet & Milk-Run | CVRPTW sandbox comparing drone and ground on the same requests; network editor (digital twin); fleet and weather parameters |
-| G | Simulation Studio | Seed, replication, horizon, warm-up, speed, pause, resume, reset, run to end; run KPIs; event log export |
-| H | Research Lab | Scenario experiments with replications and common random numbers, 95% CIs, paired comparisons, sensitivity sweeps, two-parameter sensitivity heatmaps, wastage-vs-fulfilment trade-off, 2^k factorial designs, CSV export |
-| I | Economics & Sustainability | Cost breakdown, operational CO₂e, unit economics, break-even, all recomputed without re-simulating |
-| J | Methodology | Formulation, algorithms, assumption registry (109 parameters with classifications), KPI definitions (47), in-browser verification checks, limitations, references |
-| K | Reports | Configuration import and export (JSON), experiment JSON and CSV, Markdown report, event-log, appointment and mission CSVs, print view |
+*Simple on the outside, powerful on the inside.* There are three primary pages, an Advanced Settings drawer and a research workspace. All of them share one configuration, one live simulation and one experiment result.
 
-Every section reads one shared configuration (saved in local storage), one live simulation and one experiment result, so the numbers agree everywhere.
+| Page | What it does |
+|---|---|
+| **Overview** (`#/overview`) | The problem, the proposed approach and an interactive milk-run illustration, with one call to action. |
+| **Simulation** (`#/simulation`) | Three guided steps: choose one of four plain-language strategies, set four essential parameters (hospitals, scheduled demand, drones or vans, duration), then run. The run shows the live map with vehicles and arrivals driven by simulation events, upcoming transfusions, a progress clock, pause/resume/reset/speed, four indicators and click-to-inspect panels for hospitals, vehicles and appointments. |
+| **Results** (`#/results`) | Paired comparison against traditional ground delivery (S1) on identical inputs (common random numbers). It reports five headline outcomes (lead time, fulfilment, wastage, total cost, operational CO₂e) with differences, confidence intervals and plain-English interpretation. Ten expandable sections cover inventory, transportation, waiting time, fleet utilisation, milk-run efficiency, cost breakdown, emissions, statistics, sensitivity and raw data with CSV/JSON export. |
+| **Advanced Settings** (sliders icon) | All seven scenarios, random seed and replication, hospital count and network-editor link, blood-compatibility rule, and all 109 model parameters with search and source classification. Also configuration import, export and reset. |
+| **Research workspace** (`#/research/…`) | Every detailed view from the previous release: Experiments (S1–S6 + H1, replications, CIs, sensitivity, heatmaps, factorial designs, trade-off), Live operations, Run details & event log, Patients & appointments, Inventory, Just-in-time scheduling, Fleet, routing & network (CVRPTW sandbox, network editor), Cost & emissions (break-even), Methodology & assumptions, Reports & exports, and the original Project brief. |
+
+Light theme by default, with an optional dark mode. Old section URLs (`#/mission`, `#/lab`, …) redirect into the workspace. `docs/FEATURE_INVENTORY.md` maps every earlier capability to its new location.
+
+The configuration is saved in local storage, so the numbers agree everywhere and persist between visits.
 
 ## Architecture
 
@@ -83,9 +81,9 @@ src/
     sim/       demand.ts, inventory.ts (unit status machine), jit.ts, simulation.ts (DES)
     analysis/  record.ts, kpis.ts, economics.ts, experiment.ts
   workers/     experiment.worker.ts (experiments off the main thread)
-  ui/          state store, components (Leaflet map, controls), pages A–K
-tests/         vitest suites: core, inventory, routing, simulation, analysis
-docs/          METHODOLOGY.md
+  ui/          state store, theme, plain-language layer (simple.ts), components (Leaflet map, Advanced Settings), pages (Home, Simulate, Results + workspace views)
+tests/         vitest suites: core, inventory, routing, simulation, analysis, interface
+docs/          METHODOLOGY.md, FEATURE_INVENTORY.md
 ```
 
 - **Stack:** TypeScript, React 18, Vite, Leaflet with free CARTO/OSM raster tiles (no API key; a schematic fallback is used if tiles fail), Recharts, Web Workers and local storage.
@@ -118,12 +116,13 @@ npm run build        # static site in dist/
 
 ## Testing
 
-The suite in `tests/` (67 tests) covers:
+The suite in `tests/` (76 tests) covers:
 - inventory conservation, no double allocation, no use of expired units, FEFO, compatibility, profiles and maximum age;
 - JIT times, payload, battery, return to base, cold chain, airspace, receiving points and operating hours;
 - feasibility and capacity of milk-run routes, fleet limits, the exact solution never worse than the heuristic, and seed reproducibility;
 - common random numbers, cancellation release, and the cost, emissions and KPI arithmetic;
 - t-quantiles, paired comparisons, factorial effects and two-parameter grids;
+- interface guarantees: hospital-count filtering, configuration merging, parameter changes reaching results, identical inputs for baseline and strategy, and plain-language mappings matching real scenarios and KPIs;
 - extreme cases: zero blood, zero drones, zero drones with no contingency, four times demand, insufficient payload, insufficient battery, severe weather every day, infeasible deadlines, all appointments cancelled, all hospitals at the same moment, and manual interventions.
 
 ## Deployment
@@ -132,7 +131,7 @@ GitHub Pages serves the `gh-pages` branch. `.github/workflows/deploy.yml` runs l
 
 ## Recoverability
 
-The previous prototype is preserved on the `backup/legacy-prototype` branch, and its published site on `backup/legacy-gh-pages`. No history was rewritten.
+The original prototype is preserved on the `backup/legacy-prototype` branch, and its published site on `backup/legacy-gh-pages`. The mission-control interface that preceded the simplified design is preserved on `backup/mission-control-v2`. No history was rewritten.
 
 ## Limitations
 

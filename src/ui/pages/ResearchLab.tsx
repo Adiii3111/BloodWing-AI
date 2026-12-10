@@ -10,7 +10,7 @@ import { runInWorker, type RunningJob } from '../state/worker';
 import { fmt } from '../format';
 import { downloadCsv } from '../download';
 
-const SC_COLOR: Record<string, string> = { S1: '#8b93a7', S2: '#f0b44c', S3: '#d9a066', S4: '#a48cf0', S5: '#5fa8ff', S6: '#3fc8e4', H1: '#4fd18b' };
+const SC_COLOR: Record<string, string> = { S1: 'var(--muted)', S2: 'var(--amber)', S3: 'var(--sand)', S4: 'var(--violet)', S5: 'var(--blue2)', S6: 'var(--cyan)', H1: 'var(--green)' };
 const HEADLINE = ['fulfilmentRate', 'onTimeFulfilmentRate', 'leadTimeMean', 'hospitalInvAvg', 'wastageRate', 'km', 'costPerUnit', 'co2PerUnit'];
 
 function useJob() {
@@ -169,11 +169,11 @@ function ExperimentTab() {
                   <XAxis dataKey="id" />
                   <YAxis />
                   <Tooltip cursor={{ fill: 'rgba(255,255,255,0.03)' }} formatter={(v: number) => fmt(v, def.digits)} />
-                  <Bar dataKey="mean" name={def.label} isAnimationActive={false} fill="#3fc8e4" shape={(props: unknown) => {
+                  <Bar dataKey="mean" name={def.label} isAnimationActive={false} fill="var(--cyan)" shape={(props: unknown) => {
                     const p = props as { x: number; y: number; width: number; height: number; payload: { id: string } };
-                    return <rect x={p.x} y={p.y} width={p.width} height={Math.max(0, p.height)} fill={SC_COLOR[p.payload.id] ?? '#3fc8e4'} rx={2} />;
+                    return <rect x={p.x} y={p.y} width={p.width} height={Math.max(0, p.height)} fill={SC_COLOR[p.payload.id] ?? 'var(--cyan)'} rx={2} />;
                   }}>
-                    <ErrorBar dataKey="err" width={8} stroke="#e6e9ef" strokeWidth={1.2} />
+                    <ErrorBar dataKey="err" width={8} stroke="var(--text)" strokeWidth={1.2} />
                   </Bar>
                 </BarChart>
               </ResponsiveContainer>
@@ -587,11 +587,9 @@ function FactorialTab() {
 }
 
 function heatColor(t: number) {
-  // Sequential midnight → cyan scale; t in [0, 1].
-  const c0 = [18, 22, 32];
-  const c1 = [63, 200, 228];
+  // Sequential single-hue scale from the panel colour to the data colour; t in [0, 1].
   const k = Math.max(0, Math.min(1, t));
-  return `rgb(${c0.map((a, i) => Math.round(a + (c1[i] - a) * k)).join(',')})`;
+  return `color-mix(in srgb, var(--cyan) ${Math.round(8 + 87 * k)}%, var(--panel))`;
 }
 
 function HeatmapTab() {
@@ -711,7 +709,7 @@ function HeatmapTab() {
                       const m = p?.summary[kpi].mean ?? NaN;
                       const t = norm(m);
                       return (
-                        <td key={vb} className="num" style={{ background: heatColor(t), color: t > 0.6 ? '#090b10' : '#e6e9ef', minWidth: 88 }} title={`± ${fmt(p?.summary[kpi].halfWidth, kd.digits)} (95% CI half-width)`}>
+                        <td key={vb} className="num" style={{ background: heatColor(t), color: t > 0.55 ? '#fff' : 'var(--text)', minWidth: 88 }} title={`± ${fmt(p?.summary[kpi].halfWidth, kd.digits)} (95% CI half-width)`}>
                           {fmt(m, kd.digits)}
                         </td>
                       );
@@ -733,7 +731,7 @@ export function ResearchLab() {
   return (
     <>
       <PageHead
-        eyebrow="H · Research Lab"
+        eyebrow="Experiments"
         title="Experiments, confidence intervals and designed experiments"
         lede="Replicated scenario comparisons (S1–S6 and the hybrid) with common random numbers, paired differences, one-factor sensitivity sweeps and 2^k factorial designs. All runs execute in the browser."
       />

@@ -18,7 +18,7 @@ const NODES: ArchNode[] = [
   { id: 'inv', x: 20, y: 230, w: 170, title: 'Unit-level inventory', sub: 'FEFO · status machine', href: '#/inventory', detail: 'Every red-cell unit is tracked from receipt to transfusion, expiry, return or discard. Allowed transitions are enforced and conservation is checked continuously.' },
   { id: 'jit', x: 250, y: 80, w: 180, title: 'JIT backward scheduler', sub: 'deadline → dispatch time', href: '#/jit', detail: 'For each appointment, works backward from transfusion time through hospital preparation, receiving, safety buffer, travel, loading and center preparation to find the latest feasible dispatch.' },
   { id: 'vrp', x: 250, y: 190, w: 180, title: 'Milk-run optimizer', sub: 'CVRPTW · exact + heuristic', href: '#/fleet', detail: 'Capacitated vehicle routing with time windows, payload, battery, reserve, cold-chain and airspace constraints. Exact set partitioning for small instances; savings + local search heuristic otherwise.' },
-  { id: 'des', x: 490, y: 135, w: 180, title: 'Discrete-event simulation', sub: 'seeded · replicated', href: '#/simulation', detail: 'Event-driven model of supply, demand, planning epochs, dispatch, travel, receipt, preparation and transfusion. Common random numbers align scenarios for paired comparisons.' },
+  { id: 'des', x: 490, y: 135, w: 180, title: 'Discrete-event simulation', sub: 'seeded · replicated', href: '#/research/run', detail: 'Event-driven model of supply, demand, planning epochs, dispatch, travel, receipt, preparation and transfusion. Common random numbers align scenarios for paired comparisons.' },
   { id: 'kpi', x: 730, y: 50, w: 170, title: 'KPI framework', sub: 'operational · inventory · transport', href: '#/methodology', detail: 'Each KPI is defined by numerator, denominator and measurement window and computed from a serialisable run record.' },
   { id: 'eco', x: 730, y: 140, w: 170, title: 'Economics & emissions', sub: 'cost · CO₂e · break-even', href: '#/economics', detail: 'Activity-based cost model and operational emissions. Recomputed from the same run records without re-simulating, which allows break-even analysis.' },
   { id: 'lab', x: 730, y: 230, w: 170, title: 'Research lab', sub: 'scenarios · CIs · DOE', href: '#/lab', detail: 'Scenario experiments S1–S6 and hybrid with replications, confidence intervals, paired comparisons, sensitivity sweeps and 2^k factorial designs.' },
@@ -85,7 +85,7 @@ export function Overview() {
   return (
     <>
       <PageHead
-        eyebrow="A · Overview"
+        eyebrow="Project brief"
         title="Patient-Centric Just-in-Time Blood Delivery Using Drones and Milk-Run Optimization for Scheduled Transfusions"
         lede={
           <>
@@ -98,13 +98,13 @@ export function Overview() {
         <Notice />
         <div className="grid g3">
           <Panel title="The healthcare problem">
-            <p className="small" style={{ color: '#c9cfdb' }}>
+            <p className="small" style={{ color: 'var(--text)' }}>
               Patients with transfusion-dependent conditions — such as beta-thalassaemia and selected sickle cell disease patients — receive red cells on recurring, scheduled
               appointments. Their demand is largely predictable, yet hospitals typically hold dedicated stock for it, which ties up perishable units and contributes to wastage.
             </p>
           </Panel>
           <Panel title="The research idea">
-            <p className="small" style={{ color: '#c9cfdb' }}>
+            <p className="small" style={{ color: 'var(--text)' }}>
               Turn the scheduled-transfusion share of distribution from an <b>inventory-driven</b> into a <b>patient-demand-driven</b> system: work backward from each appointment,
               reserve units centrally, and deliver just in time — consolidating hospitals into drone or ground milk-runs. The question is not whether drones replace vans, but whether
               appointment-driven logistics changes inventory, wastage, reliability, cost and emissions.
@@ -120,7 +120,7 @@ export function Overview() {
         </div>
         <Panel title="Foundation: Winter Simulation Conference 2026">
           <div className="grid g2">
-            <div className="small" style={{ color: '#c9cfdb' }}>
+            <div className="small" style={{ color: 'var(--text)' }}>
               <p>
                 <b>Chilkuri, K. R., Kadlabal Sripad, A. and Martagan, T.</b> “Simulation and Performance Evaluation of a Multi-Echelon Perishable Blood Supply Chain with Inter-Hospital
                 Transshipment.” Accepted for presentation and publication, Winter Simulation Conference 2026.
@@ -130,7 +130,7 @@ export function Overview() {
                 hospitals, and inter-hospital transshipment.
               </p>
             </div>
-            <div className="small" style={{ color: '#c9cfdb' }}>
+            <div className="small" style={{ color: 'var(--text)' }}>
               <p className="muted" style={{ marginBottom: 6 }}>
                 Reported findings that motivate this project:
               </p>

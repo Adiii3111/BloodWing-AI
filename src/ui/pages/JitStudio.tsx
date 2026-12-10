@@ -7,7 +7,7 @@ import { evaluateRoute, type RoutePlan } from '../../engine/routing/vrp';
 import { REASON_LABEL, type Appointment, type Mode } from '../../engine/domain/types';
 import { clock, fmt, minutes, simTime } from '../format';
 
-const KIND_COLOR: Record<string, string> = { center: '#8b93a7', transport: '#3fc8e4', buffer: '#f0b44c', hospital: '#a48cf0', clinical: '#e0344b' };
+const KIND_COLOR: Record<string, string> = { center: 'var(--muted)', transport: 'var(--cyan)', buffer: 'var(--amber)', hospital: 'var(--violet)', clinical: 'var(--crimson)' };
 
 function Gantt({ tl, from, to }: { tl: JitTimeline; from: number; to: number }) {
   const span = Math.max(1, to - from);
@@ -18,7 +18,7 @@ function Gantt({ tl, from, to }: { tl: JitTimeline; from: number; to: number }) 
         <div className="gantt-row" key={s.key}>
           <div className="small muted">{s.label}</div>
           <div className="gantt-track">
-            <div className="gantt-bar" style={{ left: x(s.start), width: `${(100 * Math.max(0.5, s.end - s.start)) / span}%`, background: s.key === 'travel' && tl.mode === 'ground' ? '#f0b44c' : KIND_COLOR[s.kind] }} title={`${clock(s.start)} – ${clock(s.end)}`} />
+            <div className="gantt-bar" style={{ left: x(s.start), width: `${(100 * Math.max(0.5, s.end - s.start)) / span}%`, background: s.key === 'travel' && tl.mode === 'ground' ? 'var(--amber)' : KIND_COLOR[s.kind] }} title={`${clock(s.start)} – ${clock(s.end)}`} />
           </div>
         </div>
       ))}
@@ -106,7 +106,7 @@ export function JitStudio() {
   return (
     <>
       <PageHead
-        eyebrow="E · JIT Studio"
+        eyebrow="Just-in-time scheduling"
         title="Backward scheduling from the transfusion time"
         lede="For a scheduled transfusion the JIT engine computes the latest feasible time for every upstream step. Infeasible deliveries state their reason and the ground contingency is evaluated — a failure is never reported as success."
       />

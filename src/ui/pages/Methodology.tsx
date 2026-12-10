@@ -80,7 +80,7 @@ export function Methodology() {
   const counts = PARAM_DEFS.reduce((m, d) => ((m[d.cls] = (m[d.cls] ?? 0) + 1), m), {} as Record<string, number>);
   return (
     <>
-      <PageHead eyebrow="J · Methodology" title="Model, algorithms and scientific integrity" lede="How the platform works, what it assumes, how each indicator is defined, and what it cannot claim." />
+      <PageHead eyebrow="Methodology" title="Model, algorithms and scientific integrity" lede="How the platform works, what it assumes, how each indicator is defined, and what it cannot claim." />
       <Tabs
         value={tab}
         onChange={setTab}

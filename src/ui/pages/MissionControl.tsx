@@ -34,7 +34,7 @@ export function MissionControl() {
   void tick;
   return (
     <>
-      <PageHead eyebrow="B · Mission Control" title="Live operations" lede="Every vehicle position, counter and log line below is read from the running discrete-event model state — nothing is animated independently." />
+      <PageHead eyebrow="Live operations" title="Live operations" lede="Every vehicle position, counter and log line below is read from the running discrete-event model state — nothing is animated independently." />
       <div className="stack">
         <Panel>
           <SimControls />
@@ -207,9 +207,9 @@ export function MissionControl() {
                 <XAxis dataKey="day" type="number" domain={[0, config.params.sim.horizonDays]} tickFormatter={(d: number) => `D${Math.floor(d) + 1}`} />
                 <YAxis />
                 <Tooltip labelFormatter={(d: number) => simTime(d * 1440)} formatter={(v: number) => fmt(v, 0)} />
-                <Area dataKey="centerAvailable" name="Center available" stroke="#8b93a7" fill="#8b93a7" fillOpacity={0.12} isAnimationActive={false} />
-                <Area dataKey="hospitalStock" name="Hospital stock" stroke="#e0344b" fill="#e0344b" fillOpacity={0.15} isAnimationActive={false} />
-                <Area dataKey="inTransit" name="In transit" stroke="#3fc8e4" fill="#3fc8e4" fillOpacity={0.15} isAnimationActive={false} />
+                <Area dataKey="centerAvailable" name="Center available" stroke="var(--muted)" fill="var(--muted)" fillOpacity={0.12} isAnimationActive={false} />
+                <Area dataKey="hospitalStock" name="Hospital stock" stroke="var(--crimson)" fill="var(--crimson)" fillOpacity={0.15} isAnimationActive={false} />
+                <Area dataKey="inTransit" name="In transit" stroke="var(--cyan)" fill="var(--cyan)" fillOpacity={0.15} isAnimationActive={false} />
               </AreaChart>
             </ResponsiveContainer>
           </ChartPanel>

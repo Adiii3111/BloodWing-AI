@@ -24,7 +24,7 @@ export function SimulationStudio() {
   return (
     <>
       <PageHead
-        eyebrow="G · Simulation Studio"
+        eyebrow="Run details"
         title="Discrete-event simulation"
         lede="A custom event-driven engine (no commercial simulation package). One run is one replication of one scenario. Random inputs come from named streams keyed by seed and replication, so runs are exactly reproducible."
       />
