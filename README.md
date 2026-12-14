@@ -17,7 +17,7 @@ All of it runs as a static web app in the browser.
 ## Research team
 
 - **Aditya Kadlabal Sripad**, researcher
-- **Hiranmai**, researcher
+- **Hiranmai Devarasetty**, researcher
 - **Prof. Tugce Martagan**, proposed faculty collaborator, subject to her agreement
 
 This project builds on Krithik Reddy Chilkuri, Aditya Kadlabal Sripad and Prof. Tugce Martagan, *"Simulation and Performance Evaluation of a Multi-Echelon Perishable Blood Supply Chain with Inter-Hospital Transshipment"*, Winter Simulation Conference 2026.

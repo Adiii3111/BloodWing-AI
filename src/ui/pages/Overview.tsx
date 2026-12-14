@@ -218,7 +218,7 @@ export function Overview() {
                 <div className="small muted">Researcher</div>
               </div>
               <div>
-                <b>Hiranmai</b>
+                <b>Hiranmai Devarasetty</b>
                 <div className="small muted">Researcher</div>
               </div>
               <div>
