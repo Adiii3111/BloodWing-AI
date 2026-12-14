@@ -220,7 +220,7 @@ export function Home() {
 
       <section className="home-note">
         <p>
-          A research project by <b style={{ color: 'var(--text)' }}>Aditya Kadlabal Sripad</b> and <b style={{ color: 'var(--text)' }}>Hiranmai Devarasetty</b>, with Professor Tugce Martagan as a proposed faculty collaborator, subject to her agreement. It builds on a WSC 2026 paper by Krithik Reddy Chilkuri, Aditya Kadlabal Sripad and Tugce Martagan.
+          A research project by <b style={{ color: 'var(--text)' }}>Aditya Kadlabal Sripad</b> and <b style={{ color: 'var(--text)' }}>Hiranmai Devarasetty</b>, with Professor Tugce Martagan.
         </p>
         <p className="small dim">
           Scope: tertiary hospitals, scheduled transfusions and red blood cells. Emergency transfusions are out of scope, and hospitals would still keep their own safety stock. All data are synthetic, drone routes are hypothetical, and the model makes no assumption that drones are cheaper, greener or more reliable.

@@ -223,7 +223,7 @@ export function Overview() {
               </div>
               <div>
                 <b>Prof. Tugce Martagan</b>
-                <div className="small muted">Proposed faculty collaborator, subject to her agreement</div>
+                <div className="small muted">Faculty collaborator</div>
               </div>
               <div className="callout mt">
                 Builds on: Chilkuri, Kadlabal Sripad and Martagan, “Simulation and Performance Evaluation of a Multi-Echelon Perishable Blood Supply Chain with Inter-Hospital
